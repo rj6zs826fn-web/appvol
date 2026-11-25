@@ -13,14 +13,14 @@ enum ScanPrintTest {
 
     static func main() throws {
         // lp: Ziel, Optionen je als -o, Datei; Leerzeichen in Optionen trennen, nie in Dateinamen
-        check(Lp.arguments(printer: "BC_ro", options: " media=A4  sides=two-sided-long-edge ", files: ["/a b.pdf"])
-              == ["-d", "BC_ro", "-o", "media=A4", "-o", "sides=two-sided-long-edge", "/a b.pdf"], "lp-Argumente mit Optionen")
+        check(Lp.arguments(printer: "Queue-A", options: " media=A4  sides=two-sided-long-edge ", files: ["/a b.pdf"])
+              == ["-d", "Queue-A", "-o", "media=A4", "-o", "sides=two-sided-long-edge", "/a b.pdf"], "lp-Argumente mit Optionen")
         check(Lp.arguments(printer: "X", options: "", files: ["/f.pdf"]) == ["-d", "X", "/f.pdf"], "lp-Argumente ohne Optionen")
 
         // lpstat: Warteschlangen (-e) und Standard (-d), deutsch und englisch
-        check(Lp.printers(lpstatE: "BC_ro\nHP_ENVY\n\n") == ["BC_ro", "HP_ENVY"], "lpstat -e")
-        check(Lp.defaultPrinter(lpstatD: "System-Standardzielort: BC_ro\n") == "BC_ro", "Standard deutsch")
-        check(Lp.defaultPrinter(lpstatD: "system default destination: BC_ro\n") == "BC_ro", "Standard englisch")
+        check(Lp.printers(lpstatE: "Queue-A\nQueue-B\n\n") == ["Queue-A", "Queue-B"], "lpstat -e")
+        check(Lp.defaultPrinter(lpstatD: "System-Standardzielort: Queue-A\n") == "Queue-A", "Standard deutsch")
+        check(Lp.defaultPrinter(lpstatD: "system default destination: Queue-A\n") == "Queue-A", "Standard englisch")
         check(Lp.defaultPrinter(lpstatD: "no system default destination\n") == nil, "kein Standard")
 
         // eSCL: Plattengröße aus ScannerCapabilities, sonst Letter bei 300 dpi

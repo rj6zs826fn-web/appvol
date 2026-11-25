@@ -508,10 +508,10 @@ final class NotchController {
             // Hover-Zone schließt die Anzeige links/rechts der Notch ein (Claude bzw. Home-Assistant-Werte)
             let wing = state.claudeBadge != nil ? NotchView.wing + 8 : HAStore.shared.wings.isEmpty ? 8 : HAStore.wingWidth + 8
             guard notchRect.insetBy(dx: -wing, dy: -2).contains(p) else { return }
-            // Beim Ziehen von Dateien gleich die Ablage zeigen – außer der Transkript-Tab ist offen
-            if dragging, state.tab != .transcribe, state.prefs.isOn(.shelf),
+            // Beim Ziehen von Dateien gleich den Zieltab zeigen (Drucken vor Ablage) – außer der Transkript-Tab ist offen
+            if dragging, state.tab != .transcribe, state.prefs.isOn(.print) || state.prefs.isOn(.shelf),
                NSPasteboard(name: .drag).canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) {
-                state.tab = .shelf
+                state.tab = state.prefs.isOn(.print) ? .print : .shelf
             }
             state.expanded = true
             panel.ignoresMouseEvents = false

@@ -115,7 +115,7 @@ Zwei Funktionen, jede einzeln unter Einstellungen → Funktionen (standardmäßi
 ### Scan (Schalter „Scan“)
 - Der Tab „Scan“ hat einen Knopf **Scan**. Er scannt über den Netzwerkscanner (eSCL/AirScan) und legt das Ergebnis als PDF in der Ablage ab (300 dpi, Farbe).
 - Der Scanner wird per Bonjour (`_uscan._tcp`) gefunden. Einstellungen → Scan: Scanner wählen oder „Automatisch“ lassen. Findet Bonjour ihn nicht (VPN, Gast-WLAN), trägst du unter „Adresse“ den Namen oder die IP ein (z. B. `scanner.local`). Den Bonjour-Namen siehst du im Terminal mit `dns-sd -B _uscan._tcp local.`
-- Ein HP-Scanner mit eSCL/AirScan funktioniert ohne Herstellertreiber. Andere Geräte mit AirScan sollten auch gehen; getestet ist HP Color LaserJet Pro MFP M479fdw.
+- Ein HP-Scanner mit eSCL/AirScan funktioniert ohne Herstellertreiber. Andere Geräte mit AirScan sollten auch gehen; getestet wurde mit einem HP-Multifunktionsgerät.
 - Grenzen: Nur Vorlagenglas, eine Seite pro Scan (Einzugsautomat wird nicht genutzt). Während ein Scan läuft, ist der Knopf gesperrt.
 - Scans liegen in `~/Library/Application Support/AppVol/Shelf`. Die Ablage leert sich standardmäßig beim Neustart und löscht dann auch diese Scans. Ziehe sie vorher heraus, wenn du sie behalten willst.
 
