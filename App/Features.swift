@@ -5,7 +5,7 @@
 import SwiftUI
 
 enum Feature: String, CaseIterable, Identifiable {
-    case volume, outputDevice, media, claude, shelf, transcribe, safari, homeassistant
+    case volume, outputDevice, media, claude, shelf, scan, print, transcribe, safari, homeassistant
 
     var id: String { rawValue }
 
@@ -16,6 +16,8 @@ enum Feature: String, CaseIterable, Identifiable {
         case .media: "Musik"
         case .claude: "Claude"
         case .shelf: "Ablage"
+        case .scan: "Scan"
+        case .print: "Drucken"
         case .transcribe: "Transkript"
         case .safari: "Safari-MCP"
         case .homeassistant: "Home Assistant"
@@ -29,6 +31,8 @@ enum Feature: String, CaseIterable, Identifiable {
         case .media: "Was gerade läuft (Musik, Spotify, Browser …) mit Cover, Play/Pause, Vor/Zurück"
         case .claude: "Status deiner Claude-Code-Sitzungen, Aufploppen bei fertig/Rückfrage"
         case .shelf: "Dateien per Drag & Drop kurz in der Notch ablegen"
+        case .scan: "Scan-Knopf: Netzwerkscanner (eSCL/AirScan) scannt ein PDF in die Ablage"
+        case .print: "Datei auf die Notch ziehen → Drucker wählen → Druck über CUPS (lp)"
         case .transcribe: "Video oder Audio auf die Notch ziehen → lokales Transkript (whisper.cpp)"
         case .safari: "Zeitschalter für einen lokalen Safari-MCP-Server"
         case .homeassistant: "Geräte und Sensoren aus deinem Home Assistant schalten und anzeigen"
@@ -43,6 +47,8 @@ enum Feature: String, CaseIterable, Identifiable {
         case .media: "music.note"
         case .claude: "sparkle"
         case .shelf: "tray.full"
+        case .scan: "scanner"
+        case .print: "printer"
         case .transcribe: "waveform"
         case .safari: "safari"
         case .homeassistant: "house"
@@ -53,7 +59,7 @@ enum Feature: String, CaseIterable, Identifiable {
     var defaultOn: Bool {
         switch self {
         case .volume, .outputDevice, .media, .shelf: true
-        case .claude, .safari, .homeassistant, .transcribe: false
+        case .claude, .scan, .print, .safari, .homeassistant, .transcribe: false
         }
     }
 
@@ -74,6 +80,10 @@ final class Prefs: ObservableObject {
     @Published var transcribeModel: String { didSet { d.set(transcribeModel, forKey: "transcribe.model") } }
     @Published var transcribeLang: String { didSet { d.set(transcribeLang, forKey: "transcribe.lang") } }
     @Published var transcribeCopy: Bool { didSet { d.set(transcribeCopy, forKey: "transcribe.copy") } }
+    @Published var scanName: String { didSet { d.set(scanName, forKey: "scan.name") } }    // Bonjour-Name des Scanners, leer = automatisch
+    @Published var scanHost: String { didSet { d.set(scanHost, forKey: "scan.host") } }    // optionale Adresse, wenn Bonjour fehlt
+    @Published var printer: String { didSet { d.set(printer, forKey: "print.printer") } }  // CUPS-Warteschlange, leer = Standard von macOS
+    @Published var printOptions: String { didSet { d.set(printOptions, forKey: "print.options") } }
     // Claude-Teilfunktionen, standardmäßig aus
     @Published var claudePermissions: Bool { didSet { d.set(claudePermissions, forKey: "claude.permissions") } }
     @Published var claudeUsage: Bool { didSet { d.set(claudeUsage, forKey: "claude.usage") } }
@@ -89,6 +99,10 @@ final class Prefs: ObservableObject {
         transcribeModel = d.string(forKey: "transcribe.model") ?? ""
         transcribeLang = d.string(forKey: "transcribe.lang") ?? "auto"
         transcribeCopy = d.bool(forKey: "transcribe.copy")
+        scanName = d.string(forKey: "scan.name") ?? ""
+        scanHost = d.string(forKey: "scan.host") ?? ""
+        printer = d.string(forKey: "print.printer") ?? ""
+        printOptions = d.string(forKey: "print.options") ?? ""
         claudePermissions = d.bool(forKey: "claude.permissions")
         claudeUsage = d.bool(forKey: "claude.usage")
     }

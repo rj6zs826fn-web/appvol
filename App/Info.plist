@@ -21,7 +21,11 @@
     <key>NSAudioCaptureUsageDescription</key>
     <string>AppVol greift den Ton einer App ab, um ihre Lautstärke zu ändern.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>AppVol fragt dein Home Assistant im Heimnetz ab, wenn du die Funktion einschaltest.</string>
+    <string>AppVol sucht im Heimnetz Scanner und fragt dein Home Assistant ab, wenn du die Funktionen einschaltest.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_uscan._tcp</string>
+    </array>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsLocalNetworking</key>
