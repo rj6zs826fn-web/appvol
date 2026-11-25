@@ -24,7 +24,16 @@ enum ESCL {
         return (first("MaxWidth") ?? 2550, first("MaxHeight") ?? 3300)
     }
 
-    static func scanSettings(width: Int, height: Int, dpi: Int = 300) -> String {
+    /// Prüft, ob der Scanner die gewünschte Quelle (Vorlageneinzug) und Duplex kann. Gibt eine Meldung zurück oder nil.
+    /// shortcut: Erkennung über Textsuche in ScannerCapabilities („Adf“, „AdfDuplex“), nicht über das volle Schema; bei Fehlalarm am Gerät prüfen.
+    static func unsupported(capabilities xml: String, feeder: Bool, duplex: Bool) -> String? {
+        if feeder && !xml.contains("Adf") { return "Dieser Scanner hat keinen Vorlageneinzug – wähle „Glas“" }
+        if duplex && !xml.contains("AdfDuplex") { return "Dieser Scanner zieht nicht beidseitig ein – wähle „einseitig“" }
+        return nil
+    }
+
+    static func scanSettings(width: Int, height: Int, dpi: Int = 300, feeder: Bool = false, duplex: Bool = false) -> String {
+        // Duplex-Element nach eSCL-Schema noch nicht am Gerät geprüft: bitte bei erstem Einzug-Test gegen den Scanner verifizieren.
         """
         <?xml version="1.0" encoding="UTF-8"?>
         <scan:ScanSettings xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03" xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm">
@@ -35,7 +44,8 @@ enum ESCL {
             <pwg:XOffset>0</pwg:XOffset><pwg:YOffset>0</pwg:YOffset>
             <pwg:Width>\(width)</pwg:Width><pwg:Height>\(height)</pwg:Height>
           </pwg:ScanRegion></pwg:ScanRegions>
-          <pwg:InputSource>Platen</pwg:InputSource>
+          <pwg:InputSource>\(feeder ? "Feeder" : "Platen")</pwg:InputSource>
+          \(duplex ? "<scan:Duplex>true</scan:Duplex>" : "")
           <scan:ColorMode>RGB24</scan:ColorMode>
           <scan:XResolution>\(dpi)</scan:XResolution><scan:YResolution>\(dpi)</scan:YResolution>
           <pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat>
@@ -44,14 +54,16 @@ enum ESCL {
     }
 
     /// Scannt eine Vorlage. `base` ist der eSCL-Pfad des Scanners, z. B. http://<host>/eSCL.
-    static func scan(base: URL) async throws -> [Data] {
+    static func scan(base: URL, feeder: Bool = false, duplex: Bool = false) async throws -> [Data] {
         let caps = try await send(URLRequest(url: base.appendingPathComponent("ScannerCapabilities")), ok: [200])
-        let (w, h) = platenSize(capabilities: String(decoding: caps.body, as: UTF8.self))
+        let capXML = String(decoding: caps.body, as: UTF8.self)
+        if let msg = unsupported(capabilities: capXML, feeder: feeder, duplex: duplex) { throw JobError(msg) }
+        let (w, h) = platenSize(capabilities: capXML)
 
         var post = URLRequest(url: base.appendingPathComponent("ScanJobs"))
         post.httpMethod = "POST"
         post.setValue("text/xml", forHTTPHeaderField: "Content-Type")
-        post.httpBody = scanSettings(width: w, height: h).data(using: .utf8)
+        post.httpBody = scanSettings(width: w, height: h, feeder: feeder, duplex: duplex).data(using: .utf8)
         let created = try await send(post, ok: [201])
         guard let loc = created.response.value(forHTTPHeaderField: "Location"),
               let job = URL(string: loc, relativeTo: base) else { throw JobError("Scanner hat keinen Auftrag angelegt") }

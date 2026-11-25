@@ -42,7 +42,7 @@ final class ScanController: NSObject, ObservableObject, NetServiceBrowserDelegat
             defer { busy = false }
             do {
                 let base = try await scannerBase()
-                let pages = try await ESCL.scan(base: base)
+                let pages = try await ESCL.scan(base: base, feeder: Prefs.shared.scanFeeder, duplex: Prefs.shared.scanFeeder && Prefs.shared.scanDuplex)
                 let url = try Self.newScanURL()
                 try writeScanPDF(pages, to: url)
                 shelf.add([url])
@@ -113,10 +113,22 @@ private final class Resolver: NSObject, NetServiceDelegate {
 
 struct ScanView: View {
     let shelf: ShelfStore
+    @ObservedObject var prefs = Prefs.shared
     @ObservedObject var ctl = ScanController.shared
 
     var body: some View {
         VStack(spacing: 10) {
+            Picker("Quelle", selection: $prefs.scanFeeder) {
+                Text("Glas").tag(false)
+                Text("Einzug").tag(true)
+            }
+            .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 200)
+            Picker("Seiten", selection: $prefs.scanDuplex) {
+                Text("1-seitig").tag(false)
+                Text("2-seitig").tag(true)
+            }
+            .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 200)
+            .disabled(!prefs.scanFeeder)
             Button { ctl.scan(into: shelf) } label: {
                 Label(ctl.busy ? "Scanne …" : "Scan", systemImage: "scanner").frame(minWidth: 120)
             }

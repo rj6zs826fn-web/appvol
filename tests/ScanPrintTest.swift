@@ -29,6 +29,17 @@ enum ScanPrintTest {
         check(ESCL.platenSize(capabilities: "kaputt").width == 2550, "Fallback Plattengröße")
         let settings = ESCL.scanSettings(width: 2550, height: 3508)
         check(settings.contains("<pwg:Width>2550</pwg:Width>") && settings.contains("<pwg:DocumentFormat>image/jpeg</pwg:DocumentFormat>"), "ScanSettings-XML")
+        // Quelle und Seiten: Glas ohne Duplex, Einzug und beidseitig
+        check(settings.contains("<pwg:InputSource>Platen</pwg:InputSource>") && !settings.contains("Duplex"), "Glas, einseitig")
+        let feeder = ESCL.scanSettings(width: 2550, height: 3508, feeder: true, duplex: true)
+        check(feeder.contains("<pwg:InputSource>Feeder</pwg:InputSource>") && feeder.contains("<scan:Duplex>true</scan:Duplex>"), "Einzug, beidseitig")
+        // Scanner ohne Einzug / ohne Duplex wird vor dem Auftrag abgelehnt
+        let glasOnly = "<scan:ScannerCapabilities><scan:Platen></scan:Platen></scan:ScannerCapabilities>"
+        check(ESCL.unsupported(capabilities: glasOnly, feeder: true, duplex: false) != nil, "Einzug fehlt")
+        check(ESCL.unsupported(capabilities: glasOnly, feeder: false, duplex: false) == nil, "Glas immer ok")
+        let simplexFeeder = glasOnly.replacingOccurrences(of: "</scan:ScannerCapabilities>", with: "<scan:AdfSimplexInputCaps/></scan:ScannerCapabilities>")
+        check(ESCL.unsupported(capabilities: simplexFeeder, feeder: true, duplex: false) == nil, "Einzug einseitig ok")
+        check(ESCL.unsupported(capabilities: simplexFeeder, feeder: true, duplex: true) != nil, "Duplex fehlt")
 
         // PDF aus zwei JPEG-Seiten
         let cs = CGColorSpaceCreateDeviceRGB()

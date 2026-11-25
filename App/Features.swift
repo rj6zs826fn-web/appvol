@@ -82,6 +82,8 @@ final class Prefs: ObservableObject {
     @Published var transcribeCopy: Bool { didSet { d.set(transcribeCopy, forKey: "transcribe.copy") } }
     @Published var scanName: String { didSet { d.set(scanName, forKey: "scan.name") } }    // Bonjour-Name des Scanners, leer = automatisch
     @Published var scanHost: String { didSet { d.set(scanHost, forKey: "scan.host") } }    // optionale Adresse, wenn Bonjour fehlt
+    @Published var scanFeeder: Bool { didSet { d.set(scanFeeder, forKey: "scan.feeder") } }  // true = Vorlageneinzug, false = Vorlagenglas
+    @Published var scanDuplex: Bool { didSet { d.set(scanDuplex, forKey: "scan.duplex") } }  // beidseitig (nur mit Einzug)
     @Published var printer: String { didSet { d.set(printer, forKey: "print.printer") } }  // CUPS-Warteschlange, leer = Standard von macOS
     @Published var printOptions: String { didSet { d.set(printOptions, forKey: "print.options") } }
     // Claude-Teilfunktionen, standardmäßig aus
@@ -101,6 +103,8 @@ final class Prefs: ObservableObject {
         transcribeCopy = d.bool(forKey: "transcribe.copy")
         scanName = d.string(forKey: "scan.name") ?? ""
         scanHost = d.string(forKey: "scan.host") ?? ""
+        scanFeeder = d.bool(forKey: "scan.feeder")
+        scanDuplex = d.bool(forKey: "scan.duplex")
         printer = d.string(forKey: "print.printer") ?? ""
         printOptions = d.string(forKey: "print.options") ?? ""
         claudePermissions = d.bool(forKey: "claude.permissions")
