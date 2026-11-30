@@ -11,6 +11,18 @@ enum Lp {
         return args + files
     }
 
+    /// Wert von `key` in den gespeicherten Optionen, "" = Standard des Druckers.
+    static func value(_ key: String, in options: String) -> String {
+        options.split(whereSeparator: \.isWhitespace).last { $0.hasPrefix(key + "=") }.map { String($0.dropFirst(key.count + 1)) } ?? ""
+    }
+
+    /// Setzt `key` (leerer Wert entfernt ihn), andere Optionen bleiben.
+    static func setting(_ key: String, to value: String, in options: String) -> String {
+        var o = options.split(whereSeparator: \.isWhitespace).map(String.init).filter { !$0.hasPrefix(key + "=") }
+        if !value.isEmpty { o.append("\(key)=\(value)") }
+        return o.joined(separator: " ")
+    }
+
     /// Namen aller Warteschlangen aus `lpstat -e` (eine Zeile je Drucker, sprachunabhängig).
     static func printers(lpstatE output: String) -> [String] {
         output.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }

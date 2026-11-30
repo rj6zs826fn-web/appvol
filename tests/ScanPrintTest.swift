@@ -17,6 +17,11 @@ enum ScanPrintTest {
               == ["-d", "Queue-A", "-o", "media=A4", "-o", "sides=two-sided-long-edge", "/a b.pdf"], "lp-Argumente mit Optionen")
         check(Lp.arguments(printer: "X", options: "", files: ["/f.pdf"]) == ["-d", "X", "/f.pdf"], "lp-Argumente ohne Optionen")
 
+        // Auswahlmenüs: Option setzen, ersetzen, auf Standard zurück; Fremdes bleibt
+        let two = Lp.setting("sides", to: "two-sided-long-edge", in: "media=A4 sides=one-sided")
+        check(two == "media=A4 sides=two-sided-long-edge" && Lp.value("sides", in: two) == "two-sided-long-edge", "Option ersetzen")
+        check(Lp.setting("sides", to: "", in: two) == "media=A4" && Lp.value("sides", in: "media=A4") == "", "Option auf Standard")
+
         // lpstat: Warteschlangen (-e) und Standard (-d), deutsch und englisch
         check(Lp.printers(lpstatE: "Queue-A\nQueue-B\n\n") == ["Queue-A", "Queue-B"], "lpstat -e")
         check(Lp.defaultPrinter(lpstatD: "System-Standardzielort: Queue-A\n") == "Queue-A", "Standard deutsch")
