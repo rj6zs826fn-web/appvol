@@ -125,7 +125,7 @@ Zwei Funktionen, jede einzeln unter Einstellungen → Funktionen (standardmäßi
 ### Drucken (Schalter „Drucken“)
 - Ziehst du eine Datei auf die Notch, öffnet sich der Tab „Drucken“ mit der Druckauswahl. Mehrere Dateien gehen zusammen in einen Auftrag. **Drucken** schickt sie über `lp` an die gewählte Warteschlange.
 - Drucker stehen in macOS (Systemeinstellungen → Drucker & Scanner) und werden von AppVol nur aufgelistet (`lpstat -e`). „Standard“ nimmt den Standarddrucker von macOS. In den Einstellungen wählst du einen festen.
-- Optionen sind CUPS-Optionen, durch Leerzeichen getrennt, z. B. `media=A4 sides=two-sided-long-edge` (doppelseitig). Leer lassen für den Drucker-Standard. Kontrolle im Terminal: `lpoptions -p <Warteschlange> -l`.
+- Unter dem Drucker wählst du **Papier** (A4, A5, A6, Letter), **Seiten** (einseitig oder beidseitig) und **Farbe** aus Menüs. „Standard“ lässt die Einstellung des Druckers. Was dein Drucker kann, zeigt `lpoptions -p <Warteschlange> -l`.
 - Solange „Drucken“ an ist, öffnen Dateien auf der Notch die Druckauswahl und nicht die Ablage. Schaltest du „Drucken“ aus, bleibt die Ablage wie gewohnt.
 
 ### Auf einem anderen Mac einrichten

@@ -54,9 +54,22 @@ struct PrintFields: View {
             Text(ctl.systemDefault.isEmpty ? "Standard" : "Standard (\(ctl.systemDefault))").tag("")
             ForEach(ctl.printers, id: \.self) { Text($0).tag($0) }
         }
-        TextField("Optionen (optional)", text: $prefs.printOptions, prompt: Text("z. B. media=A4 sides=two-sided-long-edge"))
-        Text("Optionen sind CUPS-Optionen, durch Leerzeichen getrennt. Leer lassen für die Standardeinstellungen des Druckers.")
-            .font(.caption).foregroundStyle(.secondary)
+        HStack {
+            option("media", "Papier", [("A4", "A4"), ("A5", "A5"), ("A6", "A6"), ("Letter", "Letter")])
+            option("sides", "Seiten", [("one-sided", "Einseitig"), ("two-sided-long-edge", "Beidseitig (lange Kante)"),
+                                       ("two-sided-short-edge", "Beidseitig (kurze Kante)")])
+            option("print-color-mode", "Farbe", [("color", "Farbig"), ("monochrome", "Schwarzweiß")])
+        }
+    }
+
+    /// Auswahlmenü für eine CUPS-Option; „Standard“ übergibt nichts an lp.
+    private func option(_ key: String, _ title: String, _ choices: [(String, String)]) -> some View {
+        Picker(title, selection: Binding(get: { Lp.value(key, in: prefs.printOptions) },
+                                         set: { prefs.printOptions = Lp.setting(key, to: $0, in: prefs.printOptions) })) {
+            Text("\(title): Standard").tag("")
+            ForEach(choices, id: \.0) { Text($0.1).tag($0.0) }
+        }
+        .labelsHidden()
     }
 }
 
