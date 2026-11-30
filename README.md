@@ -108,7 +108,31 @@ Zeigt im Claude-Tab z. B. „5-h-Limit 42 %  7-Tage-Limit 12 %“ (ab 70 % orang
 APPVOL_CLAUDE_SETTINGS=/tmp/test/settings.json   # andere settings.json für die Knöpfe
 APPVOL_CLAUDE_DIR=/tmp/test/claude               # andere Status-, Freigabe- und Nutzungsdateien (App und Hook)
 ```
-`./build.sh` führt die Selbsttests aus: `tests/ClaudeSetupTest.swift` (Zusammenführen mit fremden Hooks und anderen Schlüsseln, Entfernen, statusLine, Antwortdatei) und `tests/test_hook.py` (Freigabe erlauben, ablehnen und ignorieren, statusLine).
+`./build.sh` führt die Selbsttests aus: `tests/ClaudeSetupTest.swift` (Zusammenführen mit fremden Hooks und anderen Schlüsseln, Entfernen, statusLine, Antwortdatei), `tests/test_hook.py` (Freigabe erlauben, ablehnen und ignorieren, statusLine) und `tests/ScanPrintTest.swift` (eSCL-Antwort, Scan-Einstellungen, PDF aus JPEG-Seiten, lp-Argumente, lpstat-Ausgabe).
+
+## Scan und Drucken
+Zwei Funktionen, jede einzeln unter Einstellungen → Funktionen (standardmäßig aus). Dazu gehört die Ablage: Dateien ziehst du von dort per Drag & Drop aus der Notch heraus (siehe „Ablage“).
+
+### Scan (Schalter „Scan“)
+- Der Tab „Scan“ hat einen Knopf **Scan**. Er scannt über den Netzwerkscanner (eSCL/AirScan) und legt das Ergebnis als PDF in der Ablage ab (300 dpi, Farbe).
+- **Quelle**: „Glas“ scannt eine Seite vom Vorlagenglas. „Einzug“ nimmt alle Seiten aus dem Vorlageneinzug (nur bei Scannern mit Einzug; sonst meldet AppVol das).
+- **Seiten**: „2-seitig“ geht nur mit Einzug und nur, wenn der Scanner beidseitig einzieht. Glas ist immer einseitig.
+- Der Scanner wird per Bonjour (`_uscan._tcp`) gefunden. Einstellungen → Scan: Scanner wählen oder „Automatisch“ lassen. Findet Bonjour ihn nicht (VPN, Gast-WLAN), trägst du unter „Adresse“ den Namen oder die IP ein (z. B. `scanner.local`). Den Bonjour-Namen siehst du im Terminal mit `dns-sd -B _uscan._tcp local.`
+- Ein HP-Scanner mit eSCL/AirScan funktioniert ohne Herstellertreiber. Andere Geräte mit AirScan sollten auch gehen; getestet wurde mit einem HP-Multifunktionsgerät.
+- Grenzen: Nur Vorlagenglas, eine Seite pro Scan (Einzugsautomat wird nicht genutzt). Während ein Scan läuft, ist der Knopf gesperrt.
+- Scans liegen in `~/Library/Application Support/AppVol/Shelf`. Die Ablage leert sich standardmäßig beim Neustart und löscht dann auch diese Scans. Ziehe sie vorher heraus, wenn du sie behalten willst.
+
+### Drucken (Schalter „Drucken“)
+- Ziehst du eine Datei auf die Notch, öffnet sich der Tab „Drucken“ mit der Druckauswahl. Mehrere Dateien gehen zusammen in einen Auftrag. **Drucken** schickt sie über `lp` an die gewählte Warteschlange.
+- Drucker stehen in macOS (Systemeinstellungen → Drucker & Scanner) und werden von AppVol nur aufgelistet (`lpstat -e`). „Standard“ nimmt den Standarddrucker von macOS. In den Einstellungen wählst du einen festen.
+- Optionen sind CUPS-Optionen, durch Leerzeichen getrennt, z. B. `media=A4 sides=two-sided-long-edge` (doppelseitig). Leer lassen für den Drucker-Standard. Kontrolle im Terminal: `lpoptions -p <Warteschlange> -l`.
+- Solange „Drucken“ an ist, öffnen Dateien auf der Notch die Druckauswahl und nicht die Ablage. Schaltest du „Drucken“ aus, bleibt die Ablage wie gewohnt.
+
+### Auf einem anderen Mac einrichten
+1. Drucker in macOS hinzufügen (AirPrint/Bonjour). Scanner in macOS ist meist schon da, sobald der Drucker im Netz ist.
+2. AppVol starten, Einstellungen → Funktionen → **Scan** und **Drucken** einschalten.
+3. Beim ersten Suchen fragt macOS nach dem Zugriff auf das lokale Netz (Systemeinstellungen → Datenschutz & Sicherheit → Lokales Netzwerk). Erlauben, sonst findet AppVol keinen Scanner.
+4. Scanner und Drucker aus den Listen wählen. Keine IP-Adresse ist im Programm fest eingetragen.
 
 ## Nutzung
 ```sh

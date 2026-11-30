@@ -171,6 +171,12 @@ final class AppState: ObservableObject {
             urls.removeAll(where: Transcriber.isMedia)
             if urls.isEmpty { return }
         }
+        // Drucken an: Dateien auf der Notch öffnen die Druckauswahl (Ablage bleibt über die Ablage-Funktion)
+        if prefs.isOn(.print), !urls.isEmpty {
+            PrintController.shared.open(urls)
+            tab = .print
+            return
+        }
         guard prefs.isOn(.shelf) else { return }
         shelf.add(urls)
         tab = .shelf
@@ -191,6 +197,8 @@ struct FeatureTab: View {
         case .outputDevice, .charging: EmptyView()  // kein eigener Tab
         case .claude: ClaudeListView(state: state)
         case .shelf: ShelfView(store: state.shelf)
+        case .scan: ScanView(shelf: state.shelf)
+        case .print: PrintView()
         case .transcribe: TranscribeView(t: state.transcriber)
         case .safari: SafariView(sw: state.safari)
         case .homeassistant: HomeAssistantView()
@@ -205,6 +213,8 @@ struct FeatureSettings: View {
     var body: some View {
         switch feature {
         case .shelf: ShelfSettings()
+        case .scan: ScanSettingsView()
+        case .print: PrintSettingsView()
         case .safari: SafariSettings()
         case .claude: ClaudeSettings()
         case .homeassistant: HomeAssistantSettings()
@@ -521,10 +531,10 @@ final class NotchController {
             let wing = (state.claudeBadge != nil ? NotchView.wing + 8 : 0) + (PowerStore.shared.label != nil ? NotchView.chargeWing + (state.claudeBadge != nil ? 0 : 8) : 0)
             let hover = wing > 0 ? wing : HAStore.shared.wings.isEmpty ? 8 : HAStore.wingWidth + 8
             guard notchRect.insetBy(dx: -hover, dy: -2).contains(p) else { return }
-            // Beim Ziehen von Dateien gleich die Ablage zeigen – außer der Transkript-Tab ist offen
-            if dragging, state.tab != .transcribe, state.prefs.isOn(.shelf),
+            // Beim Ziehen von Dateien gleich den Zieltab zeigen (Drucken vor Ablage) – außer der Transkript-Tab ist offen
+            if dragging, state.tab != .transcribe, state.prefs.isOn(.print) || state.prefs.isOn(.shelf),
                NSPasteboard(name: .drag).canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) {
-                state.tab = .shelf
+                state.tab = state.prefs.isOn(.print) ? .print : .shelf
             }
             state.expanded = true
             panel.ignoresMouseEvents = false
