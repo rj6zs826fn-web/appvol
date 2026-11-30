@@ -13,6 +13,10 @@ swiftc -parse-as-library App/ClaudeSetup.swift tests/ClaudeSetupTest.swift -o .c
 ./.claude-setup-test; rm -f .claude-setup-test
 python3 -I tests/test_hook.py claude-status-hook.py
 
+# Selbsttests Scan (eSCL-Antwort, PDF) und Druck (lp-Argumente, lpstat-Ausgabe)
+swiftc -parse-as-library App/ScanCore.swift App/PrintCore.swift tests/ScanPrintTest.swift -o .scanprint-test
+./.scanprint-test; rm -f .scanprint-test
+
 # App
 rm -rf AppVol.app
 mkdir -p AppVol.app/Contents/MacOS AppVol.app/Contents/Resources
