@@ -16,6 +16,9 @@ enum ScanPrintTest {
         check(Lp.arguments(printer: "Queue-A", options: " media=A4  sides=two-sided-long-edge ", files: ["/a b.pdf"])
               == ["-d", "Queue-A", "-o", "media=A4", "-o", "sides=two-sided-long-edge", "/a b.pdf"], "lp-Argumente mit Optionen")
         check(Lp.arguments(printer: "X", options: "", files: ["/f.pdf"]) == ["-d", "X", "/f.pdf"], "lp-Argumente ohne Optionen")
+        // Kopien: -n nur bei mehr als einer Kopie
+        check(Lp.arguments(printer: "X", options: "", files: ["/f.pdf"], copies: 3) == ["-d", "X", "-n", "3", "/f.pdf"], "lp-Argumente mit Kopien")
+        check(Lp.arguments(printer: "X", options: "", files: ["/f.pdf"], copies: 1) == ["-d", "X", "/f.pdf"], "eine Kopie ohne -n")
 
         // Auswahlmenüs: Option setzen, ersetzen, auf Standard zurück; Fremdes bleibt
         let two = Lp.setting("sides", to: "two-sided-long-edge", in: "media=A4 sides=one-sided")

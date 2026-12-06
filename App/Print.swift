@@ -13,6 +13,8 @@ final class PrintController: ObservableObject {
     @Published var busy = false
     /// Standarddrucker von macOS, falls in den Einstellungen nichts gewählt ist.
     @Published var systemDefault = ""
+    /// Anzahl Kopien für den nächsten Auftrag (lp -n).
+    @Published var copies = 1
 
     func open(_ urls: [URL]) {
         files = urls
@@ -29,7 +31,7 @@ final class PrintController: ObservableObject {
         let chosen = Prefs.shared.printer.isEmpty ? systemDefault : Prefs.shared.printer  // ohne Wahl: Standard von macOS
         guard !chosen.isEmpty else { status = "Kein Drucker eingerichtet – Systemeinstellungen → Drucker & Scanner"; return }
         guard !files.isEmpty else { status = "Erst eine Datei auf die Notch ziehen"; return }
-        let args = Lp.arguments(printer: chosen, options: Prefs.shared.printOptions, files: files.map(\.path))
+        let args = Lp.arguments(printer: chosen, options: Prefs.shared.printOptions, files: files.map(\.path), copies: copies)
         busy = true
         status = "Druckt auf \(chosen) …"
         Task {
@@ -91,6 +93,8 @@ struct PrintView: View {
                     .disabled(ctl.busy || ctl.files.isEmpty)
                 if !ctl.files.isEmpty { Button("Verwerfen") { ctl.files = []; ctl.status = "" } }
                 Spacer()
+                Stepper("Kopien: \(ctl.copies)", value: $ctl.copies, in: 1...99)
+                    .monospacedDigit().fixedSize()
             }
             if !ctl.status.isEmpty {
                 Text(ctl.status).font(.caption).foregroundStyle(.secondary).lineLimit(3)
