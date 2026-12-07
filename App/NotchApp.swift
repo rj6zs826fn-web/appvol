@@ -467,6 +467,11 @@ struct NotchView: View {
     }
 }
 
+/// Die Notch ist ein nicht aktivierendes Panel und wird sonst nie „Key“: Textfelder (Kopien, Suche) bekämen keine Tastatureingabe.
+final class NotchPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+}
+
 @MainActor
 final class NotchController {
     let state: AppState
@@ -480,7 +485,7 @@ final class NotchController {
 
     init(state: AppState) {
         self.state = state
-        panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel = NotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false
