@@ -14,7 +14,7 @@ final class PrintController: ObservableObject {
     /// Standarddrucker von macOS, falls in den Einstellungen nichts gewählt ist.
     @Published var systemDefault = ""
     /// Anzahl Kopien für den nächsten Auftrag (lp -n).
-    @Published var copies = 1
+    @Published var copies = 1 { didSet { copies = min(max(copies, 1), 999) } }  // 1…999, wird beim Tippen und Klicken begrenzt
 
     func open(_ urls: [URL]) {
         files = urls
@@ -93,8 +93,16 @@ struct PrintView: View {
                     .disabled(ctl.busy || ctl.files.isEmpty)
                 if !ctl.files.isEmpty { Button("Verwerfen") { ctl.files = []; ctl.status = "" } }
                 Spacer()
-                Stepper("Kopien: \(ctl.copies)", value: $ctl.copies, in: 1...99)
-                    .monospacedDigit().fixedSize()
+                HStack(spacing: 4) {
+                    Text("Kopien").foregroundStyle(.secondary)
+                    TextField("Kopien", value: $ctl.copies, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                        .frame(width: 48)
+                    Stepper("Kopien", value: $ctl.copies, in: 1...999).labelsHidden()
+                }
+                .frame(width: 170, alignment: .trailing)  // feste Breite: die Zahl verschiebt die Auswahl nicht
             }
             if !ctl.status.isEmpty {
                 Text(ctl.status).font(.caption).foregroundStyle(.secondary).lineLimit(3)
