@@ -1,7 +1,10 @@
 // Drucken: Datei auf die Notch ziehen → Druckauswahl → Druck über lp. Drucker kommen aus macOS (CUPS).
 
 import Foundation
+import os
 import SwiftUI
+
+private let log = Logger(subsystem: "io.github.appvol.notch", category: "print")  // Konsole/`log stream` → Druck
 
 @MainActor
 final class PrintController: ObservableObject {
@@ -13,6 +16,15 @@ final class PrintController: ObservableObject {
     @Published var busy = false
     /// Standarddrucker von macOS, falls in den Einstellungen nichts gewählt ist.
     @Published var systemDefault = ""
+    /// Anzahl Kopien für den nächsten Auftrag (lp -n).
+    @Published var copies = 1
+    /// Eingabe begrenzt auf 1…999 (direkt im Setter, nicht per didSet: das rekursiert bei @Published).
+    var copiesBinding: Binding<Int> {
+        Binding(get: { self.copies }, set: { v in
+            self.copies = min(max(v, 1), 999)
+            log.info("Kopien gesetzt: \(self.copies, privacy: .public) (Eingabe \(v, privacy: .public))")
+        })
+    }
 
     func open(_ urls: [URL]) {
         files = urls
@@ -29,15 +41,18 @@ final class PrintController: ObservableObject {
         let chosen = Prefs.shared.printer.isEmpty ? systemDefault : Prefs.shared.printer  // ohne Wahl: Standard von macOS
         guard !chosen.isEmpty else { status = "Kein Drucker eingerichtet – Systemeinstellungen → Drucker & Scanner"; return }
         guard !files.isEmpty else { status = "Erst eine Datei auf die Notch ziehen"; return }
-        let args = Lp.arguments(printer: chosen, options: Prefs.shared.printOptions, files: files.map(\.path))
+        let args = Lp.arguments(printer: chosen, options: Prefs.shared.printOptions, files: files.map(\.path), copies: min(max(copies, 1), 999))
+        log.info("Druck: \(args.joined(separator: " "), privacy: .public)")
         busy = true
         status = "Druckt auf \(chosen) …"
         Task {
             defer { busy = false }
             do {
                 status = try await Task.detached { try Lp.run(args) }.value
+                log.info("lp ok: \(self.status, privacy: .public)")
                 files = []
             } catch {
+                log.error("lp Fehler: \(error.localizedDescription, privacy: .public)")
                 status = error.localizedDescription
             }
         }
@@ -91,6 +106,16 @@ struct PrintView: View {
                     .disabled(ctl.busy || ctl.files.isEmpty)
                 if !ctl.files.isEmpty { Button("Verwerfen") { ctl.files = []; ctl.status = "" } }
                 Spacer()
+                HStack(spacing: 4) {
+                    Text("Kopien").foregroundStyle(.secondary)
+                    TextField("Kopien", value: ctl.copiesBinding, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                        .multilineTextAlignment(.trailing)
+                        .monospacedDigit()
+                        .frame(width: 48)
+                    Stepper("Kopien", value: ctl.copiesBinding, in: 1...999).labelsHidden()
+                }
+                .frame(width: 170, alignment: .trailing)  // feste Breite: die Zahl verschiebt die Auswahl nicht
             }
             if !ctl.status.isEmpty {
                 Text(ctl.status).font(.caption).foregroundStyle(.secondary).lineLimit(3)

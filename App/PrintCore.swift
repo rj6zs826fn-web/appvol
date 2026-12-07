@@ -5,9 +5,11 @@ import Foundation
 
 enum Lp {
     /// Argumente für `lp`: Ziel, je Wort der Optionen ein `-o` (z. B. „media=A4 sides=two-sided-long-edge“), dann die Dateien.
-    static func arguments(printer: String, options: String, files: [String]) -> [String] {
+    /// `copies` > 1 setzt `-n`; bei 1 (Standard) bleibt es weg.
+    static func arguments(printer: String, options: String, files: [String], copies: Int = 1) -> [String] {
         var args = ["-d", printer]
         for o in options.split(whereSeparator: \.isWhitespace) { args += ["-o", String(o)] }
+        if copies > 1 { args += ["-n", String(copies)] }
         return args + files
     }
 
