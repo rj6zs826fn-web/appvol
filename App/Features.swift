@@ -5,7 +5,7 @@
 import SwiftUI
 
 enum Feature: String, CaseIterable, Identifiable {
-    case volume, outputDevice, media, claude, shelf, scan, print, transcribe, safari, homeassistant, charging
+    case volume, outputDevice, media, claude, shelf, scan, print, transcribe, safari, mail, calendar, contacts, homeassistant, charging
 
     var id: String { rawValue }
 
@@ -20,6 +20,9 @@ enum Feature: String, CaseIterable, Identifiable {
         case .print: "Drucken"
         case .transcribe: "Transkript"
         case .safari: "Safari-MCP"
+        case .mail: "Mail-MCP"
+        case .calendar: "Kalender-MCP"
+        case .contacts: "Kontakte-MCP"
         case .homeassistant: "Home Assistant"
         case .charging: "Ladeleistung"
         }
@@ -36,6 +39,9 @@ enum Feature: String, CaseIterable, Identifiable {
         case .print: "Datei auf die Notch ziehen → Drucker wählen → Druck über CUPS (lp)"
         case .transcribe: "Video oder Audio auf die Notch ziehen → lokales Transkript (whisper.cpp)"
         case .safari: "Zeitschalter für einen lokalen Safari-MCP-Server"
+        case .mail: "Zeitschalter für einen lokalen Mail-MCP-Server"
+        case .calendar: "Zeitschalter für einen lokalen Kalender-MCP-Server"
+        case .contacts: "Zeitschalter für einen lokalen Kontakte-MCP-Server"
         case .homeassistant: "Geräte und Sensoren aus deinem Home Assistant schalten und anzeigen"
         case .charging: "Beim Laden die Leistung in Watt neben der Notch anzeigen"
         }
@@ -53,6 +59,9 @@ enum Feature: String, CaseIterable, Identifiable {
         case .print: "printer"
         case .transcribe: "waveform"
         case .safari: "safari"
+        case .mail: "envelope"
+        case .calendar: "calendar"
+        case .contacts: "person.crop.circle"
         case .homeassistant: "house"
         case .charging: "bolt.fill"
         }
@@ -62,9 +71,12 @@ enum Feature: String, CaseIterable, Identifiable {
     var defaultOn: Bool {
         switch self {
         case .volume, .outputDevice, .media, .shelf, .charging: true
-        case .claude, .scan, .print, .safari, .homeassistant, .transcribe: false
+        case .claude, .scan, .print, .safari, .mail, .calendar, .contacts, .homeassistant, .transcribe: false
         }
     }
+
+    /// Zeitschalter für einen MCP-Server; alle eingeschalteten teilen sich einen Tab.
+    var isMCP: Bool { [.safari, .mail, .calendar, .contacts].contains(self) }
 
     /// Hat einen eigenen Tab im Panel (sonst nur Einstellungen / Anzeige neben der Notch).
     var hasTab: Bool { self != .outputDevice && self != .charging }
@@ -79,7 +91,7 @@ final class Prefs: ObservableObject {
     @Published var enabled: Set<Feature>
     @Published var shelfClear: ShelfClear { didSet { d.set(shelfClear.rawValue, forKey: "shelf.clear") } }
     @Published var shelfHours: Int { didSet { d.set(shelfHours, forKey: "shelf.hours") } }
-    @Published var safariDir: String { didSet { d.set(safariDir, forKey: "safari.dir") } }
+    @Published var mcpDirs: [Feature: String] { didSet { for (f, dir) in mcpDirs { d.set(dir, forKey: "\(f.rawValue).dir") } } }  // z.B. „safari.dir“
     @Published var transcribeModel: String { didSet { d.set(transcribeModel, forKey: "transcribe.model") } }
     @Published var transcribeLang: String { didSet { d.set(transcribeLang, forKey: "transcribe.lang") } }
     @Published var transcribeCopy: Bool { didSet { d.set(transcribeCopy, forKey: "transcribe.copy") } }
@@ -100,7 +112,7 @@ final class Prefs: ObservableObject {
         enabled = Set(Feature.allCases.filter { UserDefaults.standard.object(forKey: "feature.\($0.rawValue)") == nil ? $0.defaultOn : UserDefaults.standard.bool(forKey: "feature.\($0.rawValue)") })
         shelfClear = ShelfClear(rawValue: d.string(forKey: "shelf.clear") ?? "") ?? .restart
         shelfHours = max(1, d.integer(forKey: "shelf.hours") == 0 ? 1 : d.integer(forKey: "shelf.hours"))
-        safariDir = d.string(forKey: "safari.dir") ?? ""
+        mcpDirs = Dictionary(uniqueKeysWithValues: Feature.allCases.filter(\.isMCP).map { ($0, UserDefaults.standard.string(forKey: "\($0.rawValue).dir") ?? "") })
         transcribeModel = d.string(forKey: "transcribe.model") ?? ""
         transcribeLang = d.string(forKey: "transcribe.lang") ?? "auto"
         transcribeCopy = d.bool(forKey: "transcribe.copy")

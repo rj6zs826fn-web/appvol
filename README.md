@@ -29,13 +29,21 @@ Fährst du mit der Maus an die Notch, klappt ein Panel auf. Ohne Notch erscheint
 - **Home Assistant:** gewählte Geräte und Sensoren deines Home Assistant als Kacheln, optional bis zu 2 Sensorwerte neben der Notch. Standardmäßig aus, Einrichtung unten.
 - **Ladeleistung:** Beim Laden stehen neben der Notch ein Blitz und die Leistung in Watt (z. B. „61 W“), gelesen aus den Akkudaten des Macs. Keine Einrichtung nötig, standardmäßig an, abschaltbar unter Einstellungen → Funktionen. Sie steht auch neben der Claude-Anzeige und verdrängt beim Laden die Home-Assistant-Werte neben der Notch. Macs ohne diese Leistungsdaten (Intel, Desktop-Macs) zeigen nichts.
 - **Transkript** (standardmäßig aus): Video oder Audio auf die Notch ziehen, während der Tab Transkript offen ist. Das Transkript entsteht lokal, landet als `.txt` in der Ablage und auf Wunsch in der Zwischenablage. Einrichtung siehe unten.
-- **Safari-MCP** (standardmäßig aus): Zeitschalter für den [Safari-MCP](https://github.com/rj6zs826fn-web/safari-mcp). In den Einstellungen den Ordner des Servers wählen. „30 Min“/„60 Min“ schreiben `.enabled_until` (Unix-Zeit, nur für dich lesbar), „Aus“ setzt sie auf 0 und ruft `python3 server.py off` auf, das auch Claudes eigenes Safari-Fenster schließt. Ohne `server.py` im Ordner bleibt das Fenster offen, der Zugriff ist trotzdem aus.
+- **MCP-Zeitschalter** (Safari, Mail, Kalender, Kontakte; standardmäßig aus): lokalen MCP-Servern für 30 oder 60 Minuten Zugriff geben, Einrichtung unten.
 - **Einstellungen:** Zahnrad im Panel oder Menüleisten-Symbol. Jede Funktion lässt sich einzeln ein- und ausschalten.
 
 Vorschau ohne Maus, zum Beispiel für Screenshots:
 ```sh
-APPVOL_PREVIEW=volume ./AppVol.app/Contents/MacOS/AppVol   # volume | media | claude | shelf | transcribe | safari | homeassistant
+APPVOL_PREVIEW=volume ./AppVol.app/Contents/MacOS/AppVol   # volume | media | claude | shelf | transcribe | safari | mail | calendar | contacts | homeassistant
 ```
+
+## MCP-Zeitschalter einrichten
+Für lokale MCP-Server, die nur arbeiten sollen, solange du sie einschaltest, zum Beispiel den [Safari-MCP](https://github.com/rj6zs826fn-web/safari-mcp). Jede Funktion (Safari-MCP, Mail-MCP, Kalender-MCP, Kontakte-MCP) ist einzeln schaltbar; alle eingeschalteten stehen zusammen im Tab **MCP**.
+1. Den Server in einen Ordner legen, sodass dort seine `server.py` liegt.
+2. Einstellungen → Funktionen → z. B. **Mail-MCP** einschalten.
+3. Darunter den Ordner wählen. Leer = Schalter ohne Wirkung.
+
+„30 Min“/„60 Min“ schreiben `<Ordner>/.enabled_until` (Unix-Zeit, nur für dich lesbar). „Aus“ setzt sie auf 0 und ruft `python3 -I server.py off` auf (der Safari-MCP schließt dabei auch Claudes eigenes Safari-Fenster). Ohne `server.py` im Ordner ist der Zugriff trotzdem aus. Eigene Server passen dazu, wenn sie vor jedem Zugriff `.enabled_until` prüfen und `server.py on <Minuten> | off | status` verstehen.
 
 ## Claude-Status einrichten
 Einstellungen → Funktionen → **Claude** einschalten → **„Claude-Status einrichten“**. Der Knopf

@@ -20,7 +20,7 @@ struct AppRow: Identifiable {
 final class AppState: ObservableObject {
     let prefs = Prefs.shared
     let shelf = ShelfStore()
-    let safari = SafariSwitch()
+    let mcp = McpSwitch()
     let transcriber = Transcriber.shared
     let media = MediaPlayer()
     let outputs = OutputDevices()
@@ -44,7 +44,10 @@ final class AppState: ObservableObject {
     private var lastClaudeStates: [String: String]?
 
     /// Tabs der eingeschalteten Funktionen in fester Reihenfolge.
-    var tabs: [Feature] { Feature.allCases.filter { $0.hasTab && prefs.isOn($0) } }
+    var tabs: [Feature] {
+        let on = Feature.allCases.filter { $0.hasTab && prefs.isOn($0) }
+        return on.filter { !$0.isMCP || $0 == on.first(where: \.isMCP) }  // ein gemeinsamer MCP-Tab
+    }
 
     init() {
         mediaSelftest()
@@ -66,7 +69,7 @@ final class AppState: ObservableObject {
 
     func refresh() {
         if !tabs.contains(tab), let first = tabs.first { tab = first }
-        safari.refresh()
+        mcp.refresh()
         media.keepRunning(prefs.isOn(.media))
         if prefs.isOn(.outputDevice) { outputs.refresh() }
         guard prefs.isOn(.volume) else { if !taps.isEmpty { resetAll() }; return }
@@ -200,7 +203,7 @@ struct FeatureTab: View {
         case .scan: ScanView(shelf: state.shelf)
         case .print: PrintView()
         case .transcribe: TranscribeView(t: state.transcriber)
-        case .safari: SafariView(sw: state.safari)
+        case .safari, .mail, .calendar, .contacts: McpView(sw: state.mcp)
         case .homeassistant: HomeAssistantView()
         }
     }
@@ -215,7 +218,7 @@ struct FeatureSettings: View {
         case .shelf: ShelfSettings()
         case .scan: ScanSettingsView()
         case .print: PrintSettingsView()
-        case .safari: SafariSettings()
+        case .safari, .mail, .calendar, .contacts: McpSettings(feature: feature)
         case .claude: ClaudeSettings()
         case .homeassistant: HomeAssistantSettings()
         case .transcribe: TranscribeSettings()
@@ -237,8 +240,8 @@ struct PanelContent: View {
                             let on = f == state.tab
                             Button { state.tab = f } label: {
                                 HStack(spacing: 5) {
-                                    Image(systemName: f.icon)
-                                    if on { Text(f.title).lineLimit(1) }
+                                    Image(systemName: f.isMCP ? "switch.2" : f.icon)
+                                    if on { Text(f.isMCP ? "MCP" : f.title).lineLimit(1) }
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(on ? Color.white.opacity(0.14) : .clear, in: Capsule())
@@ -246,7 +249,7 @@ struct PanelContent: View {
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(on ? .primary : .secondary)
-                            .help(f.title).accessibilityLabel(f.title)
+                            .help(f.isMCP ? "MCP-Zugriffe" : f.title).accessibilityLabel(f.isMCP ? "MCP-Zugriffe" : f.title)
                         }
                     }
                     .animation(.smooth(duration: 0.3), value: state.tab)
@@ -567,7 +570,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             notch = NotchController(state: AppDelegate.state)
             // Vorschau für Screenshots: APPVOL_PREVIEW=<Funktion, z.B. volume> hält das Panel offen
             if let t = ProcessInfo.processInfo.environment["APPVOL_PREVIEW"], let f = Feature(rawValue: t) {
-                AppDelegate.state.tab = f
+                AppDelegate.state.tab = AppDelegate.state.tabs.first { $0 == f || $0.isMCP && f.isMCP } ?? f
                 AppDelegate.state.expanded = true
                 notch?.preview = true
             }

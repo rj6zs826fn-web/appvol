@@ -17,6 +17,11 @@ python3 -I tests/test_hook.py claude-status-hook.py
 swiftc -parse-as-library App/ScanCore.swift App/PrintCore.swift tests/ScanPrintTest.swift -o .scanprint-test
 ./.scanprint-test; rm -f .scanprint-test
 
+# Selbsttest MCP-Zeitschalter (Ordner per Startargument, schreibt keine Einstellungen)
+T=$(mktemp -d)
+swiftc -parse-as-library App/Features.swift App/McpSwitch.swift tests/McpSwitchTest.swift -o .mcp-test
+./.mcp-test -mail.dir "$T"; rm -rf .mcp-test "$T"
+
 # App
 rm -rf AppVol.app
 mkdir -p AppVol.app/Contents/MacOS AppVol.app/Contents/Resources
