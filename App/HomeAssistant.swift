@@ -138,9 +138,10 @@ final class HAStore: ObservableObject {
         url = d.string(forKey: "ha.url") ?? ""
         shown = d.stringArray(forKey: "ha.shown") ?? []
         notch = d.stringArray(forKey: "ha.notch") ?? []
-        // Schlüsselbund erst lesen, wenn die Funktion an ist – sonst fragt macOS evtl. ohne Grund nach
-        token = Prefs.shared.isOn(.homeassistant) ? HAKeychain.read() : ""
-        hasToken = !token.isEmpty
+        // Schlüsselbund erst in refresh() lesen (nur wenn die Funktion an ist, nicht im Hauptthread):
+        // die Abfrage kann auf ein Passwort warten und würde sonst den Start der Notch blockieren
+        token = ""
+        hasToken = false
         if ProcessInfo.processInfo.environment["APPVOL_HA_SELFTEST"] != nil { entities = HA.selftest(); demo = true }
         Timer.scheduledTimer(withTimeInterval: 7, repeats: true) { _ in Task { @MainActor in self.refresh() } }
         refresh()
@@ -163,10 +164,10 @@ final class HAStore: ObservableObject {
 
     func refresh() {
         guard Prefs.shared.isOn(.homeassistant), !demo, !busy else { return }
-        if token.isEmpty { token = HAKeychain.read(); hasToken = !token.isEmpty }
         busy = true
         Task {
             defer { busy = false }
+            if token.isEmpty { token = await Task.detached { HAKeychain.read() }.value; hasToken = !token.isEmpty }
             do {
                 let list = try HA.parse(try await HA.request(url, token, "api/states"))
                 if list != entities { entities = list }
