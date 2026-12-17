@@ -23,11 +23,12 @@ final class McpSwitch: ObservableObject {
         for f in Feature.allCases where f.isMCP {
             guard let file = flag(f), let t = try? String(contentsOf: file, encoding: .utf8),
                   let v = Double(t.trimmingCharacters(in: .whitespacesAndNewlines)), v > Date().timeIntervalSince1970 else { continue }
-            new[f] = Date(timeIntervalSince1970: v)
+            new[f] = v.isInfinite ? .distantFuture : Date(timeIntervalSince1970: v)  // „inf“ = dauerhaft, solange entsperrt
         }
         if new != until { until = new }
     }
 
+    /// minutes: nil = aus, .infinity = dauerhaft (schreibt „inf“; der Server prüft dann vor jedem Zugriff, ob der Mac entsperrt ist).
     func set(_ f: Feature, minutes: Double?) {
         guard let file = flag(f) else { return }
         let v = minutes.map { Date().timeIntervalSince1970 + $0 * 60 } ?? 0
@@ -70,11 +71,15 @@ struct McpView: View {
                 Spacer()
                 Link("Server holen", destination: f.mcpRepo).accessibilityLabel("\(f.title)-Server auf GitHub öffnen")
             } else {
-                if let u = sw.until[f] { Text("AN bis \(u.formatted(date: .omitted, time: .shortened))").foregroundStyle(.green) }
+                if let u = sw.until[f] {
+                    Text(u == .distantFuture ? "AN dauerhaft" : "AN bis \(u.formatted(date: .omitted, time: .shortened))").foregroundStyle(.green)
+                        .help(u == .distantFuture ? "An, solange der Mac entsperrt ist" : "")
+                }
                 else { Text("AUS").foregroundStyle(.secondary) }
                 Spacer()
                 Button("30 Min") { sw.set(f, minutes: 30) }.accessibilityLabel("\(f.title) 30 Minuten einschalten")
                 Button("60 Min") { sw.set(f, minutes: 60) }.accessibilityLabel("\(f.title) 60 Minuten einschalten")
+                Button("Dauerhaft") { sw.set(f, minutes: .infinity) }.accessibilityLabel("\(f.title) dauerhaft einschalten, solange der Mac entsperrt ist")
                 Button("Aus") { sw.set(f, minutes: nil) }.accessibilityLabel("\(f.title) ausschalten")
             }
         }

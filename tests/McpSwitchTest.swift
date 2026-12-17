@@ -21,6 +21,10 @@ enum McpSwitchTest {
         check(try FileManager.default.attributesOfItem(atPath: file)[.posixPermissions] as? Int == 0o600, "nur der Nutzer")
         check(sw.until[.mail] != nil && sw.until.count == 1, "nur Mail ist an")
 
+        sw.set(.mail, minutes: .infinity)
+        check(try String(contentsOfFile: file, encoding: .utf8) == "inf", "Dauerhaft schreibt inf")
+        check(sw.until[.mail] == .distantFuture, "Dauerhaft wird erkannt")
+
         sw.set(.mail, minutes: nil)
         check(try String(contentsOfFile: file, encoding: .utf8) == "0.0", "Aus schreibt 0")
         check(sw.until.isEmpty, "alles aus")

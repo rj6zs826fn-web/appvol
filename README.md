@@ -33,7 +33,7 @@ Fährst du mit der Maus an die Notch, klappt ein Panel auf. Ohne Notch erscheint
 - **Home Assistant:** gewählte Geräte und Sensoren deines Home Assistant als Kacheln, optional bis zu 2 Sensorwerte neben der Notch. Standardmäßig aus, Einrichtung unten.
 - **Ladeleistung:** Beim Laden stehen neben der Notch ein Blitz und die Leistung in Watt (z. B. „61 W“), gelesen aus den Akkudaten des Macs. Keine Einrichtung nötig, standardmäßig an, abschaltbar unter Einstellungen → Funktionen. Sie steht auch neben der Claude-Anzeige und verdrängt beim Laden die Home-Assistant-Werte neben der Notch. Macs ohne diese Leistungsdaten (Intel, Desktop-Macs) zeigen nichts.
 - **Transkript** (standardmäßig aus): Video oder Audio auf die Notch ziehen, während der Tab Transkript offen ist. Das Transkript entsteht lokal, landet als `.txt` in der Ablage und auf Wunsch in der Zwischenablage. Einrichtung siehe unten.
-- **MCP-Zeitschalter** (Safari, Mail, Kalender, Kontakte; standardmäßig aus): lokalen MCP-Servern für 30 oder 60 Minuten Zugriff geben, Einrichtung unten.
+- **MCP-Zeitschalter** (Safari, Mail, Kalender, Kontakte; standardmäßig aus): lokalen MCP-Servern für 30 oder 60 Minuten oder dauerhaft (solange der Mac entsperrt ist) Zugriff geben, Einrichtung unten.
 - **Einstellungen:** Zahnrad im Panel oder Menüleisten-Symbol. Jede Funktion lässt sich einzeln ein- und ausschalten.
 
 Vorschau ohne Maus, zum Beispiel für Screenshots:
@@ -47,7 +47,7 @@ Für lokale MCP-Server, die nur arbeiten sollen, solange du sie einschaltest. Pa
 2. Einstellungen → Funktionen → z. B. **Mail-MCP** einschalten.
 3. Darunter den Ordner wählen. Leer = Schalter ohne Wirkung.
 
-„30 Min“/„60 Min“ schreiben `<Ordner>/.enabled_until` (Unix-Zeit, nur für dich lesbar). „Aus“ setzt sie auf 0 und ruft `python3 -I server.py off` auf (der Safari-MCP schließt dabei auch Claudes eigenes Safari-Fenster). Ohne `server.py` im Ordner ist der Zugriff trotzdem aus. Eigene Server passen dazu, wenn sie vor jedem Zugriff `.enabled_until` prüfen und `server.py on <Minuten> | off | status` verstehen.
+„30 Min“/„60 Min“ schreiben `<Ordner>/.enabled_until` (Unix-Zeit, nur für dich lesbar). „Dauerhaft“ schreibt `inf`: Der Server ist dann an, solange der Mac entsperrt ist, und pausiert bei gesperrtem Bildschirm. „Aus“ setzt sie auf 0 und ruft `python3 -I server.py off` auf (der Safari-MCP schließt dabei auch Claudes eigenes Safari-Fenster). Ohne `server.py` im Ordner ist der Zugriff trotzdem aus. Eigene Server passen dazu, wenn sie vor jedem Zugriff `.enabled_until` prüfen und `server.py on <Minuten> | off | status` verstehen.
 
 ### Claude-Status einrichten
 Einstellungen → Funktionen → **Claude** einschalten → **„Claude-Status einrichten“**. Der Knopf
@@ -208,7 +208,7 @@ Move the mouse to the notch and a panel unfolds. Without a notch, a black pseudo
 - **Home Assistant:** chosen devices and sensors of your Home Assistant as tiles, optionally up to 2 sensor values next to the notch. Off by default, setup below.
 - **Charging power (Ladeleistung):** while charging, a lightning bolt and the power in watts (e.g. "61 W") appear next to the notch, read from the Mac's battery data. No setup needed, on by default, can be switched off under **Einstellungen → Funktionen** (Settings → Features). It also appears next to the Claude display and, while charging, takes the place of the Home Assistant values next to the notch. Macs without this power data (Intel, desktop Macs) show nothing.
 - **Transcript (Transkript)** (off by default): drag a video or audio file onto the notch while the Transkript tab is open. The transcript is created locally, ends up as a `.txt` in the shelf and, if you like, on the clipboard. Setup below.
-- **MCP timer switches** (Safari, Mail, Calendar, Contacts; off by default): give local MCP servers access for 30 or 60 minutes, setup below.
+- **MCP timer switches** (Safari, Mail, Calendar, Contacts; off by default): give local MCP servers access for 30 or 60 minutes or permanently (while the Mac is unlocked), setup below.
 - **Settings (Einstellungen):** gear icon in the panel or the menu bar icon. Every feature can be switched on and off individually.
 
 Preview without a mouse, for example for screenshots:
@@ -222,7 +222,7 @@ For local MCP servers that should only work while you have switched them on. Fou
 2. Einstellungen → Funktionen (Settings → Features) → switch on e.g. **Mail-MCP**.
 3. Below it, choose the folder. Empty = the switch has no effect.
 
-"30 Min" / "60 Min" (30 / 60 min) write `<folder>/.enabled_until` (Unix time, readable only by you). "Aus" (Off) sets it to 0 and calls `python3 -I server.py off` (the Safari MCP also closes Claude's own Safari window). Without a `server.py` in the folder, access is off anyway. Your own servers fit if they check `.enabled_until` before every access and understand `server.py on <minutes> | off | status`.
+"30 Min" / "60 Min" (30 / 60 min) write `<folder>/.enabled_until` (Unix time, readable only by you). "Dauerhaft" (Permanent) writes `inf`: the server is then on while the Mac is unlocked and pauses while the screen is locked. "Aus" (Off) sets it to 0 and calls `python3 -I server.py off` (the Safari MCP also closes Claude's own Safari window). Without a `server.py` in the folder, access is off anyway. Your own servers fit if they check `.enabled_until` before every access and understand `server.py on <minutes> | off | status`.
 
 ### Setting up the Claude status
 Einstellungen → Funktionen → switch on **Claude** → **"Claude-Status einrichten"** (Set up Claude status). The button
