@@ -38,7 +38,7 @@ APPVOL_PREVIEW=volume ./AppVol.app/Contents/MacOS/AppVol   # volume | media | cl
 ```
 
 ## MCP-Zeitschalter einrichten
-Für lokale MCP-Server, die nur arbeiten sollen, solange du sie einschaltest, passend dazu gibt es vier fertige Server: [Safari-MCP](https://github.com/rj6zs826fn-web/safari-mcp), [Mail-MCP](https://github.com/rj6zs826fn-web/mail-mcp), [Kalender-MCP](https://github.com/rj6zs826fn-web/calendar-mcp) und [Kontakte-MCP](https://github.com/rj6zs826fn-web/contacts-mcp). Sie laufen auch ohne AppVol (per `python3 server.py on 30`). Jede Funktion ist einzeln schaltbar; alle eingeschalteten stehen zusammen im Tab **MCP**.
+Für lokale MCP-Server, die nur arbeiten sollen, solange du sie einschaltest. Passend dazu gibt es vier fertige Server: [Safari-MCP](https://github.com/rj6zs826fn-web/safari-mcp), [Mail-MCP](https://github.com/rj6zs826fn-web/mail-mcp), [Kalender-MCP](https://github.com/rj6zs826fn-web/calendar-mcp) und [Kontakte-MCP](https://github.com/rj6zs826fn-web/contacts-mcp). Sie laufen auch ohne AppVol (per `python3 server.py on 30`). Jede Funktion ist einzeln schaltbar; alle eingeschalteten stehen zusammen im Tab **MCP**.
 1. Den Server in einen Ordner legen, sodass dort seine `server.py` liegt, z. B. `git clone https://github.com/rj6zs826fn-web/mail-mcp.git ~/mcp/mail`. Die Einstellungen verlinken das passende Repo.
 2. Einstellungen → Funktionen → z. B. **Mail-MCP** einschalten.
 3. Darunter den Ordner wählen. Leer = Schalter ohne Wirkung.
