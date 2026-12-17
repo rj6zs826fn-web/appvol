@@ -4,6 +4,11 @@
 import AppKit
 import SwiftUI
 
+extension Feature {
+    /// Öffentliches Repo des passenden Servers, zum Vorschlagen in Einstellungen und MCP-Tab.
+    var mcpRepo: URL { URL(string: "https://github.com/rj6zs826fn-web/\(rawValue)-mcp")! }
+}
+
 @MainActor
 final class McpSwitch: ObservableObject {
     @Published private(set) var until: [Feature: Date] = [:]
@@ -63,6 +68,7 @@ struct McpView: View {
             if (prefs.mcpDirs[f] ?? "").isEmpty {
                 Text("Kein Ordner (Einstellungen)").foregroundStyle(.secondary)
                 Spacer()
+                Link("Server holen", destination: f.mcpRepo).accessibilityLabel("\(f.title)-Server auf GitHub öffnen")
             } else {
                 if let u = sw.until[f] { Text("AN bis \(u.formatted(date: .omitted, time: .shortened))").foregroundStyle(.green) }
                 else { Text("AUS").foregroundStyle(.secondary) }
@@ -92,5 +98,7 @@ struct McpSettings: View {
         }
         Text("Der Ordner, in dem `server.py` des \(feature.title) liegt. Anleitung: siehe README, Abschnitt MCP-Zeitschalter.")
             .font(.caption).foregroundStyle(.secondary)
+        Link("Noch keinen Server? \(feature.mcpRepo.absoluteString.replacingOccurrences(of: "https://", with: ""))", destination: feature.mcpRepo)
+            .font(.caption)
     }
 }
