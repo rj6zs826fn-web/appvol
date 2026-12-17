@@ -5,7 +5,7 @@
 import SwiftUI
 
 enum Feature: String, CaseIterable, Identifiable {
-    case volume, outputDevice, media, claude, shelf, scan, print, transcribe, safari, mail, calendar, contacts, homeassistant, charging
+    case volume, outputDevice, media, claude, shelf, scan, print, transcribe, safari, mail, calendar, contacts, homeassistant, charging, voice
 
     var id: String { rawValue }
 
@@ -25,6 +25,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .contacts: "Kontakte-MCP"
         case .homeassistant: "Home Assistant"
         case .charging: "Ladeleistung"
+        case .voice: "Voice-Agent"
         }
     }
 
@@ -44,6 +45,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .contacts: "Zeitschalter für einen lokalen Kontakte-MCP-Server"
         case .homeassistant: "Geräte und Sensoren aus deinem Home Assistant schalten und anzeigen"
         case .charging: "Beim Laden die Leistung in Watt neben der Notch anzeigen"
+        case .voice: "Zustand des Sprach-Agenten (voice-agent) anzeigen, Anruf und Notbremse schalten"
         }
     }
 
@@ -64,6 +66,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .contacts: "person.crop.circle"
         case .homeassistant: "house"
         case .charging: "bolt.fill"
+        case .voice: "mic.circle"
         }
     }
 
@@ -72,6 +75,7 @@ enum Feature: String, CaseIterable, Identifiable {
         switch self {
         case .volume, .outputDevice, .media, .shelf, .charging: true
         case .claude, .scan, .print, .safari, .mail, .calendar, .contacts, .homeassistant, .transcribe: false
+        case .voice: FileManager.default.fileExists(atPath: VoiceStatus.dir.appendingPathComponent("status.json").path)  // an, sobald der Agent einmal lief
         }
     }
 

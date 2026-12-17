@@ -205,6 +205,7 @@ struct FeatureTab: View {
         case .transcribe: TranscribeView(t: state.transcriber)
         case .safari, .mail, .calendar, .contacts: McpView(sw: state.mcp)
         case .homeassistant: HomeAssistantView()
+        case .voice: VoiceAgentView()
         }
     }
 }
@@ -222,7 +223,7 @@ struct FeatureSettings: View {
         case .claude: ClaudeSettings()
         case .homeassistant: HomeAssistantSettings()
         case .transcribe: TranscribeSettings()
-        case .volume, .outputDevice, .media, .charging: EmptyView()
+        case .volume, .outputDevice, .media, .charging, .voice: EmptyView()
         }
     }
 }
