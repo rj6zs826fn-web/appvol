@@ -20,11 +20,12 @@ enum McpSwitchTest {
         check(abs(v - Date().timeIntervalSince1970 - 1800) < 5, "Ablauf in 30 Minuten")
         check(try FileManager.default.attributesOfItem(atPath: file)[.posixPermissions] as? Int == 0o600, "nur der Nutzer")
         check(sw.until[.mail] != nil && sw.until.count == 1, "nur Mail ist an")
+        check(sw.keepsUnlocked, "auch der Zeitschalter verhindert die automatische Sperre")
 
         sw.set(.mail, minutes: .infinity)
         check(try String(contentsOfFile: file, encoding: .utf8) == "inf", "Dauerhaft schreibt inf")
         check(sw.until[.mail] == .distantFuture, "Dauerhaft wird erkannt")
-        check(sw.keepsUnlocked, "Dauerhaft hält den Mac wach (keine Sperre)")
+        check(sw.keepsUnlocked, "Dauerhaft verhindert die automatische Sperre")
 
         sw.set(.mail, minutes: nil)
         check(try String(contentsOfFile: file, encoding: .utf8) == "0.0", "Aus schreibt 0")
