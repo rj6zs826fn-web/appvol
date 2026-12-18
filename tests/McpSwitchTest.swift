@@ -24,10 +24,12 @@ enum McpSwitchTest {
         sw.set(.mail, minutes: .infinity)
         check(try String(contentsOfFile: file, encoding: .utf8) == "inf", "Dauerhaft schreibt inf")
         check(sw.until[.mail] == .distantFuture, "Dauerhaft wird erkannt")
+        check(sw.keepsUnlocked, "Dauerhaft hält den Mac wach (keine Sperre)")
 
         sw.set(.mail, minutes: nil)
         check(try String(contentsOfFile: file, encoding: .utf8) == "0.0", "Aus schreibt 0")
         check(sw.until.isEmpty, "alles aus")
+        check(!sw.keepsUnlocked, "Aus gibt die Sperre wieder frei")
         print("mcp selftest ok")
     }
 }

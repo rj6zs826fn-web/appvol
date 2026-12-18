@@ -2,6 +2,7 @@
 // Jeder Server liest `<Ordner>/.enabled_until` (Unix-Zeit). AppVol schreibt nur diese Datei.
 
 import AppKit
+import IOKit.pwr_mgt
 import SwiftUI
 
 extension Feature {
@@ -26,7 +27,21 @@ final class McpSwitch: ObservableObject {
             new[f] = v.isInfinite ? .distantFuture : Date(timeIntervalSince1970: v)  // „inf“ = dauerhaft, solange entsperrt
         }
         if new != until { until = new }
+        keepUnlocked(Prefs.shared.mcpNoLock && new.values.contains(.distantFuture))
     }
+
+    /// Solange ein MCP dauerhaft an ist: Bildschirm nicht abschalten, also kein Bildschirmschoner und keine automatische Sperre
+    /// (wie bei Videowiedergabe). Manuelles Sperren und Deckel zu wirken weiter.
+    private var assertion: IOPMAssertionID = 0
+    private func keepUnlocked(_ on: Bool) {
+        if on, assertion == 0 {
+            IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
+                                        IOPMAssertionLevel(kIOPMAssertionLevelOn), "AppVol: MCP dauerhaft an" as CFString, &assertion)
+        } else if !on, assertion != 0 {
+            IOPMAssertionRelease(assertion); assertion = 0
+        }
+    }
+    var keepsUnlocked: Bool { assertion != 0 }
 
     /// minutes: nil = aus, .infinity = dauerhaft (schreibt „inf“; der Server prüft dann vor jedem Zugriff, ob der Mac entsperrt ist).
     func set(_ f: Feature, minutes: Double?) {
@@ -101,6 +116,8 @@ struct McpSettings: View {
                 if p.runModal() == .OK, let u = p.url { dir.wrappedValue = u.path }
             }
         }
+        Toggle("Mac nicht automatisch sperren, solange ein MCP auf „Dauerhaft“ steht", isOn: $prefs.mcpNoLock)
+            .help("Verhindert Bildschirmschoner, Abschalten des Bildschirms und damit die automatische Sperre. Gilt für alle MCPs.")
         Text("Der Ordner, in dem `server.py` des \(feature.title) liegt. Anleitung: siehe README, Abschnitt MCP-Zeitschalter.")
             .font(.caption).foregroundStyle(.secondary)
         Link("Noch keinen Server? \(feature.mcpRepo.absoluteString.replacingOccurrences(of: "https://", with: ""))", destination: feature.mcpRepo)

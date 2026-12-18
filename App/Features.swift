@@ -108,6 +108,7 @@ final class Prefs: ObservableObject {
     // Claude-Teilfunktionen, standardmäßig aus
     @Published var claudePermissions: Bool { didSet { d.set(claudePermissions, forKey: "claude.permissions") } }
     @Published var claudeUsage: Bool { didSet { d.set(claudeUsage, forKey: "claude.usage") } }
+    @Published var mcpNoLock: Bool { didSet { d.set(mcpNoLock, forKey: "mcp.nolock") } }  // Standard an
 
     enum ShelfClear: String, CaseIterable { case restart, interval }
 
@@ -128,6 +129,7 @@ final class Prefs: ObservableObject {
         printOptions = d.string(forKey: "print.options") ?? ""
         claudePermissions = d.bool(forKey: "claude.permissions")
         claudeUsage = d.bool(forKey: "claude.usage")
+        mcpNoLock = d.object(forKey: "mcp.nolock") == nil ? true : d.bool(forKey: "mcp.nolock")
     }
 
     func isOn(_ f: Feature) -> Bool { enabled.contains(f) }
